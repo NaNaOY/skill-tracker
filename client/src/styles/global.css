@@ -1,0 +1,188 @@
+/* ===== 全局样式 ===== */
+/* Tailwind CSS 指令 */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===== 全局 Reset ===== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  width: 100%;
+}
+
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", "Segoe UI",
+    -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  background-color: #fdf8ec;
+  color: #3e2c1c;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-weight: 500;
+
+  /* 水彩晕染光斑：右上角阳光大光晕 + 散落小光点（呼应图片中的暖色光斑） */
+  background-image:
+    /* 右上角大阳光光晕 */
+    radial-gradient(
+      circle at 88% 8%,
+      rgba(244, 201, 93, 0.45) 0%,
+      rgba(244, 201, 93, 0.18) 25%,
+      transparent 55%
+    ),
+    /* 左下角浅绿晕染 */
+    radial-gradient(
+      circle at 8% 92%,
+      rgba(127, 176, 105, 0.18) 0%,
+      transparent 45%
+    ),
+    /* 散落黄色小光点 */
+    radial-gradient(circle at 18% 35%, rgba(244, 201, 93, 0.35) 0px, transparent 18px),
+    radial-gradient(circle at 32% 72%, rgba(232, 154, 45, 0.25) 0px, transparent 14px),
+    radial-gradient(circle at 65% 28%, rgba(244, 201, 93, 0.3) 0px, transparent 12px),
+    radial-gradient(circle at 78% 65%, rgba(232, 154, 45, 0.22) 0px, transparent 16px),
+    radial-gradient(circle at 45% 50%, rgba(244, 201, 93, 0.18) 0px, transparent 10px);
+  background-attachment: fixed;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* ===== 自定义滚动条（暖色系） ===== */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #fdf8ec;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #e8ddc4;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #d4c5a3;
+}
+
+/* ===== 链接样式 ===== */
+a {
+  color: #c97f1a;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  color: #e89a2d;
+}
+
+/* ===== 渐变边框（向日葵金边光效） ===== */
+.gradient-border {
+  position: relative;
+  background: linear-gradient(#fffcf3, #fffcf3) padding-box,
+    linear-gradient(135deg, #f4c95d 0%, #e89a2d 100%) border-box;
+  border: 1.5px solid transparent;
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(232, 154, 45, 0.18);
+}
+
+/* ===== 骨架屏动画（暖色系） ===== */
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    #fffcf3 0%,
+    #fdf3d4 50%,
+    #fffcf3 100%
+  );
+  background-size: 1000px 100%;
+  animation: shimmer 2s infinite linear;
+}
+
+/* ===== 渐入动画 ===== */
+.fade-in {
+  animation: fadeIn 0.4s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ===== 标题渐变文字（向日葵金渐变，呼应主色） ===== */
+.text-gradient {
+  background: linear-gradient(135deg, #c97f1a 0%, #e89a2d 50%, #f4c95d 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ===== 全局选中色 ===== */
+::selection {
+  background: rgba(244, 201, 93, 0.4);
+  color: #3e2c1c;
+}
+
+/* ===== 滚动入场动效（Reveal） ===== */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.reveal--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ===== 列表项 / 卡片按压微交互 ===== */
+.MuiListItem-root,
+.MuiCard-root {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.MuiListItem-root:active {
+  transform: scale(0.98);
+}
+.MuiCard-root:active {
+  transform: scale(0.995);
+}
+
+/* ===== 尊重减弱动态效果偏好 ===== */
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

@@ -1,0 +1,170 @@
+%% Skill Tracker - 类图
+%% 核心数据结构 + 服务层 + 路由层 + 前端 API 客户端
+
+classDiagram
+    %% ========== 数据模型 ==========
+    class SkillItem {
+        +number rank
+        +string repoName
+        +string description
+        +number stars
+        +number starsToday
+        +string language
+        +number forks
+        +string url
+        +string avatar
+        +string snapshotDate
+    }
+
+    class NewsItem {
+        +string id
+        +string title
+        +string source
+        +string summary
+        +string url
+        +NewsCategory category
+        +string publishedAt
+        +string fetchedAt
+    }
+
+    class UpdateStatus {
+        +string lastUpdate
+        +UpdateState status
+        +number skillsCount
+        +number newsCount
+        +string nextUpdate
+        +string errorMessage
+    }
+
+    class ApiResponse~T~ {
+        +number code
+        +T data
+        +string message
+    }
+
+    %% ========== 枚举 ==========
+    class NewsCategory {
+        <<enumeration>>
+        NEWS
+        PAPER
+        PROJECT
+    }
+
+    class UpdateState {
+        <<enumeration>>
+        IDLE
+        UPDATING
+        SUCCESS
+        FAILED
+    }
+
+    %% ========== 后端服务层 ==========
+    class Database {
+        -Database dbInstance
+        +init() void
+        +getSkills(date: string) SkillItem[]
+        +saveSkills(items: SkillItem[], date: string) void
+        +getAvailableDates() string[]
+        +getNews(category: string, page: number, limit: number) NewsItem[]
+        +getNewsCount(category: string) number
+        +saveNews(items: NewsItem[]) void
+        +getLatestStatus() UpdateStatus
+        +saveUpdateLog(log: UpdateLog) void
+        +cleanOldData() void
+    }
+
+    class GitHubService {
+        -axios http
+        -cheerio parser
+        -string trendingUrl
+        +fetchTrending() SkillItem[]
+        -parseTrendingPage(html: string) SkillItem[]
+        -fetchRepoDetail(repoName: string) RepoDetail
+        -mapToSkillItem(raw: RawTrendingItem, rank: number) SkillItem
+    }
+
+    class NewsService {
+        -axios http
+        -rssParser rss
+        +fetchAllNews() NewsItem[]
+        +fetchHackerNews() NewsItem[]
+        +fetchArxiv() NewsItem[]
+        +fetchRSSFeeds() NewsItem[]
+        -deduplicate(items: NewsItem[]) NewsItem[]
+        -sortByDate(items: NewsItem[]) NewsItem[]
+        -truncate(text: string, max: number) string
+    }
+
+    class Scheduler {
+        -CronJob job
+        -GitHubService githubService
+        -NewsService newsService
+        -Database db
+        +start() void
+        +stop() void
+        +runUpdateJob() Promise~void~
+        +triggerManualUpdate() Promise~UpdateStatus~
+        -handleError(error: Error) void
+    }
+
+    %% ========== 后端路由层 ==========
+    class SkillRouter {
+        +GET /api/skills
+        +GET /api/skills/dates
+    }
+
+    class NewsRouter {
+        +GET /api/news
+        +GET /api/news/categories
+    }
+
+    class StatusRouter {
+        +GET /api/status
+        +POST /api/update
+    }
+
+    %% ========== 前端 API 客户端 ==========
+    class ApiClient {
+        -axios instance
+        +getSkills(date?: string) Promise~ApiResponse~
+        +getSkillDates() Promise~ApiResponse~
+        +getNews(params: NewsParams) Promise~ApiResponse~
+        +getNewsCategories() Promise~ApiResponse~
+        +getUpdateStatus() Promise~ApiResponse~
+        +triggerUpdate() Promise~ApiResponse~
+    }
+
+    %% ========== 工具类 ==========
+    class Logger {
+        +info(message: string) void
+        +warn(message: string) void
+        +error(message: string) void
+        +debug(message: string) void
+    }
+
+    class RetryUtil {
+        +retryWithBackoff(fn: Function, maxRetries: number, baseDelay: number) Promise~any~
+    }
+
+    %% ========== 关系 ==========
+    Database --> SkillItem : 存储/查询
+    Database --> NewsItem : 存储/查询
+    Database --> UpdateStatus : 记录状态
+    Scheduler --> GitHubService : 调用抓取
+    Scheduler --> NewsService : 调用抓取
+    Scheduler --> Database : 写入数据
+    Scheduler --> Logger : 记录日志
+    GitHubService ..> RetryUtil : 使用重试
+    NewsService ..> RetryUtil : 使用重试
+    SkillRouter --> Database : 读取
+    NewsRouter --> Database : 读取
+    StatusRouter --> Scheduler : 手动触发
+    StatusRouter --> Database : 读取状态
+    SkillRouter ..> ApiResponse : 包装响应
+    NewsRouter ..> ApiResponse : 包装响应
+    StatusRouter ..> ApiResponse : 包装响应
+    ApiClient ..> SkillItem : 接收
+    ApiClient ..> NewsItem : 接收
+    ApiClient ..> UpdateStatus : 接收
+    NewsItem --> NewsCategory : 分类
+    UpdateStatus --> UpdateState : 状态
